@@ -1,11 +1,11 @@
 import streamlit as st
 import requests
 import pandas as pd
-from plotting import plot_ts_diagram
+from plotting import plot_dual_diagrams
 
 st.set_page_config(page_title="Regenerative Cycle Client", layout="wide")
 
-st.title("🏭 Regenerative Steam Cycle (API Client)")
+st.title("🏭 Regenerative Steam Cycle ")
 st.markdown("Frontend: **Streamlit** | Backend: **FastAPI**")
 
 # --- Sidebar Inputs ---
@@ -17,7 +17,7 @@ P_cond = st.sidebar.number_input("Condenser Pressure (bar)", value=0.04, format=
 # Define your API URL (Localhost)
 API_URL = "http://127.0.0.1:8000/calculate"
 
-if st.sidebar.button("Send Request to API"):
+if st.sidebar.button("Solve"):
     # 1. Prepare the JSON payload
     payload = {
         "P_boiler": P_boiler,
@@ -51,10 +51,12 @@ if st.sidebar.button("Send Request to API"):
 
             with c2:
                 st.subheader("Visualization")
-                # Pass the JSON data to the plotter
-                fig = plot_ts_diagram(results)
-                st.pyplot(fig)
+                # Import the new function name
+                from plotting import plot_dual_diagrams 
                 
+                # Plot
+                fig = plot_dual_diagrams(results)
+                st.pyplot(fig)
         else:
             st.error(f"API Error: {response.status_code}")
             

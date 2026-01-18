@@ -61,16 +61,33 @@ class RegenerativeCycle:
         w_net = w_turb - w_pump
         q_in = h4 - h1
         
+        # --- UNIT CONVERSION FIX ---
+        w_net_kj = w_net / 1000.0  
+        eta_cycle = w_net / q_in
+        ssc = 3600.0 / w_net_kj 
+
+        # --- 5. CALCULATE SPECIFIC VOLUMES FOR P-v PLOT ---
+        # v = 1 / Density
+        v4 = 1.0 / CP.PropsSI('D', 'P', self.P_boiler, 'T', self.T_boiler, 'Water')
+        
+        # For expansion points (approximate v using P and s)
+        v5 = 1.0 / CP.PropsSI('D', 'P', P_a, 'S', s4, 'Water')
+        v6 = 1.0 / CP.PropsSI('D', 'P', P_b, 'S', s4, 'Water')
+        v7 = 1.0 / CP.PropsSI('D', 'P', P_c, 'S', s4, 'Water')
+        v8 = 1.0 / CP.PropsSI('D', 'P', self.P_cond, 'S', s4, 'Water')
+
+        # --- FINAL RETURN ---
         return {
-            "Efficiency": w_net / q_in,
-            "SSC": 3600.0 / w_net,
+            "Efficiency": eta_cycle,
+            "SSC": ssc,
             "Bleed_P_bar": [P_a/1e5, P_b/1e5, P_c/1e5],
             "Mass_Fractions": [ya, yb, yc],
             "Points": {
-                "4": [s4, self.T_boiler],
-                "5": [s4, T_sat_a],
-                "6": [s4, T_sat_b],
-                "7": [s4, T_sat_c],
-                "8": [s4, T_sat_cond]
+                # Format: [Entropy, Temperature, Pressure, Volume]
+                "4": [s4, self.T_boiler, self.P_boiler, v4],
+                "5": [s4, T_sat_a, P_a, v5],
+                "6": [s4, T_sat_b, P_b, v6],
+                "7": [s4, T_sat_c, P_c, v7],
+                "8": [s4, T_sat_cond, self.P_cond, v8]
             }
         }
