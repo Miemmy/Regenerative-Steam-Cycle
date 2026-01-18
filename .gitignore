@@ -1,0 +1,18 @@
+# Virtual Environment (Crucial to ignore)
+venv/
+env/
+.venv/
+src/
+
+# Python compiled files
+__pycache__/
+*.pyc
+
+# Mac OS metadata
+.DS_Store
+
+# VS Code settings (Optional, keeps your personal settings out of Git)
+.vscode/
+
+# Environment variables (Security best practice)
+.env
